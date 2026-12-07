@@ -4,10 +4,11 @@ namespace TokenExtractor.Services;
 
 public static class TokenParser
 {
-    // Capture the value after token= and stop at the first semicolon or whitespace.
+    // Capture everything after token= up to the first semicolon.
+    // A line break is a safe fallback if the semicolon is missing.
     // The negative lookbehind avoids matching words such as "mytoken=".
     private static readonly Regex TokenPattern = new(
-        @"(?<![A-Za-z0-9_])token\s*=\s*([^;\s]+)",
+        @"(?<![A-Za-z0-9_])token\s*=\s*([^;\r\n]+)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
         TimeSpan.FromSeconds(2));
 
