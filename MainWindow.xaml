@@ -3,13 +3,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Token Extractor"
         Width="1160"
-        Height="760"
+        Height="820"
         MinWidth="900"
-        MinHeight="650"
+        MinHeight="720"
         WindowStartupLocation="CenterScreen"
         Background="#0B1020"
         Foreground="#E8EEF8"
-        FontFamily="Segoe UI">
+        FontFamily="Segoe UI"
+        Closing="Window_Closing">
 
     <Window.Resources>
         <Style x:Key="PrimaryButton" TargetType="{x:Type Button}">
@@ -71,6 +72,7 @@
     <Grid Margin="32">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -96,7 +98,7 @@
                                FontSize="23"
                                FontWeight="Bold"
                                Foreground="#F3F6FC"/>
-                    <TextBlock Text="Find every token value in messy text"
+                    <TextBlock Text="Extract values using your own key names"
                                Margin="0,3,0,0"
                                FontSize="12"
                                Foreground="#8998B2"/>
@@ -121,8 +123,79 @@
             </Border>
         </Grid>
 
+        <!-- Custom key settings -->
+        <Border Grid.Row="1"
+                Margin="0,22,0,0"
+                Background="#111A2B"
+                BorderBrush="#25334B"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="20">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="CUSTOM KEYS"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="#AFC0DA"/>
+                        <TextBlock Text="Enter the key names you want to find. Separate them with commas or spaces."
+                                   Margin="0,5,0,0"
+                                   FontSize="12"
+                                   Foreground="#74839D"/>
+                    </StackPanel>
+                    <TextBlock x:Name="KeyCountText"
+                               Grid.Column="1"
+                               Text="3 keys configured"
+                               FontSize="11"
+                               Foreground="#8EB2FF"
+                               VerticalAlignment="Center"/>
+                </Grid>
+
+                <Grid Grid.Row="1" Margin="0,13,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="KeyNamesTextBox"
+                             Grid.Column="0"
+                             Height="42"
+                             Padding="12,8"
+                             VerticalContentAlignment="Center"
+                             Background="#0B1322"
+                             Foreground="#E8EEF8"
+                             CaretBrush="#78A2FF"
+                             BorderBrush="#30415E"
+                             BorderThickness="1"
+                             FontFamily="Consolas"
+                             FontSize="13"
+                             Text="labib_token, oathh_token, rad_token"
+                             TextChanged="KeyNamesTextBox_TextChanged"/>
+                    <Button Grid.Column="1"
+                            Content="Save keys"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="SaveKeysButton_Click"
+                            Margin="10,0,0,0"/>
+                    <Button Grid.Column="2"
+                            Content="Reset"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="ResetKeysButton_Click"
+                            Margin="8,0,0,0"/>
+                </Grid>
+            </Grid>
+        </Border>
+
         <!-- Input and output panels -->
-        <Grid Grid.Row="1" Margin="0,26,0,22">
+        <Grid Grid.Row="2" Margin="0,20,0,20">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
@@ -169,7 +242,7 @@
                         <TextBox x:Name="InputTextBox"
                                  Style="{StaticResource EditorTextBox}"
                                  TextChanged="InputTextBox_TextChanged"/>
-                        <TextBlock Text="Paste text here...&#10;&#10;Example: random text token=ABC123; more random text"
+                        <TextBlock Text="Paste text here...&#10;&#10;Example: random text labib_token=ABC123; more random text"
                                    Margin="4,5,12,0"
                                    FontFamily="Consolas"
                                    FontSize="13"
@@ -210,11 +283,11 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="EXTRACTED TOKENS"
+                            <TextBlock Text="EXTRACTED VALUES"
                                        FontSize="11"
                                        FontWeight="Bold"
                                        Foreground="#AFC0DA"/>
-                            <TextBlock Text="One value per line · duplicates kept"
+                            <TextBlock Text="Only values · one per line · duplicates kept"
                                        Margin="0,5,0,0"
                                        FontSize="12"
                                        Foreground="#74839D"/>
@@ -225,7 +298,7 @@
                                 Padding="10,6"
                                 VerticalAlignment="Center">
                             <TextBlock x:Name="TokenCountText"
-                                       Text="0 tokens found"
+                                       Text="0 values found"
                                        FontSize="11"
                                        FontWeight="SemiBold"
                                        Foreground="#7DDBB9"/>
@@ -260,14 +333,14 @@
         </Grid>
 
         <!-- Actions and status -->
-        <Grid Grid.Row="2">
+        <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
             <StackPanel Orientation="Horizontal">
-                <Button Content="Extract tokens"
+                <Button Content="Extract values"
                         Style="{StaticResource PrimaryButton}"
                         Click="ExtractButton_Click"
                         Margin="0,0,10,0"/>
@@ -283,14 +356,14 @@
                         Click="SaveButton_Click"
                         IsEnabled="False"
                         Margin="0,0,10,0"/>
-                <Button Content="Clear"
+                <Button Content="Clear input"
                         Style="{StaticResource SecondaryButton}"
                         Click="ClearButton_Click"/>
             </StackPanel>
 
             <TextBlock x:Name="StatusText"
                        Grid.Column="1"
-                       Text="Ready · paste text to begin"
+                       Text="Ready · configure keys and paste text"
                        Foreground="#8291AA"
                        FontSize="11"
                        VerticalAlignment="Center"
