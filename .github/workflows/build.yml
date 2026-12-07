@@ -1,0 +1,36 @@
+name: Build Windows app
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Token Extractor (Windows x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish self-contained app
+        run: dotnet publish TokenExtractor.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output .\artifacts\publish
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: token-extractor-win-x64
+          path: artifacts/publish/
+          if-no-files-found: error
+          retention-days: 14
