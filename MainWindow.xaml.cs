@@ -11,7 +11,7 @@ public partial class MainWindow : Window
 {
     private const string DefaultKeysText = "labib_token, oathh_token, rad_token";
     private IReadOnlyList<string> _tokens = Array.Empty<string>();
-    private bool _isInitializing;
+    private bool _isInitializing = true;
 
     private static string SettingsFilePath =>
         Path.Combine(
@@ -21,14 +21,16 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        // TextChanged events can fire while InitializeComponent is still building
+        // the visual tree. Ignore them until every named control exists.
         InitializeComponent();
 
-        _isInitializing = true;
         KeyNamesTextBox.Text = LoadKeySettings();
-        _isInitializing = false;
 
         UpdateKeyCount();
         RefreshTokens();
+
+        _isInitializing = false;
     }
 
     private static string LoadKeySettings()
@@ -70,13 +72,14 @@ public partial class MainWindow : Window
 
     private void KeyNamesTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
+        if (_isInitializing)
+        {
+            return;
+        }
+
         UpdateKeyCount();
         RefreshTokens();
-
-        if (!_isInitializing)
-        {
-            StatusText.Text = "Key list changed · click Save keys to keep it";
-        }
+        StatusText.Text = "Key list changed · click Save keys to keep it";
     }
 
     private void UpdateKeyCount()
@@ -118,6 +121,11 @@ public partial class MainWindow : Window
 
     private void InputTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
+        if (_isInitializing)
+        {
+            return;
+        }
+
         InputCountText.Text = string.Format("{0:N0} characters", InputTextBox.Text.Length);
         RefreshTokens();
 
