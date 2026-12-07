@@ -6,7 +6,7 @@ A lightweight Windows desktop app that scans pasted text and extracts every valu
 
 - Finds every token= occurrence, regardless of letter case (token=, TOKEN=, etc.).
 - Extracts only the value after token=.
-- Stops a value at the first semicolon (;) or whitespace.
+- Stops a value at the first semicolon (;). A line break is used as a fallback if the semicolon is missing.
 - Ignores all surrounding/random text.
 - Shows each extracted token on its own line.
 - Keeps duplicate tokens and preserves their original order.
@@ -20,8 +20,7 @@ Input:
 
 ~~~text
 kjfsdhkjsdjfsjksdhfd random text
-token=ABC123XYZ789;
-more random text
+token=ABC123XYZ789;more random text
 token=KJDHSKJDH789;
 token=XYZZ987654321;
 ~~~
